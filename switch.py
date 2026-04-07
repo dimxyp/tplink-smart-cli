@@ -536,7 +536,21 @@ def main():
             return
 
     # Port state
-    if (args.enable or args.disable) and not port_all:
+    if args.enable or args.disable:
+        if port_all and args.disable:
+            # hard‑block disabling ALL ports
+            print("ERROR: Refusing to run '-p ALL --disable' to avoid disabling all ports.")
+            print("Run per-port disables explicitly, e.g.: -p 18 --disable")
+            return
+
+        if port_all and args.enable:
+            print("ERROR: '-p ALL --enable' is not supported. Use a specific port.")
+            return
+
+        if port_all:
+            # nothing else to do for --enable/--disable with ALL
+            return
+
         enabled = args.enable
         set_port_state(
             session=session,
